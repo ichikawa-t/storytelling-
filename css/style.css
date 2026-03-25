@@ -1,0 +1,439 @@
+/* 変数定義：優しさと誠実さを表す色使い */
+:root {
+  --bg-dark: #0d0c0a;
+  --paper: #f8f4e9; /* より明るい紙色で可読性向上 */
+  --paper-soft: #fdfaf2;
+  --ink: #2b2b2b;
+  --accent: #b5341a; /* 朱色：情熱と和 */
+  --indigo: #1a2744; /* 深藍：知性と信頼 */
+    --water: #82b1ff;    /* 水色：透明感のある水の色 */
+  --star-gold: #fff176; /* 黄色：温かみのある星の光 */
+  --font-main: 'Shippori Mincho B1', serif;
+  --font-sub: 'Klee One', cursive;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  height: 100vh;
+  background: var(--bg-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-main);
+  overflow: hidden;
+  transition: background-color 1.5s ease, color 1.5s ease;
+}
+
+/* S3：星空モードの時の特別な設定（JSでクラスを付与） */
+body.mode-stars-active {
+  background-color: var(--indigo); /* 画面全体を深藍に */
+  color: var(--paper-soft); /* 文字を明るい紙色にして反転 */
+}
+
+/* 本のコンテナ */
+.book {
+  position: relative;
+  width: min(400px, 90vw);
+  aspect-ratio: 3 / 4.5;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 1.5s ease, color 1.5s ease;
+}
+
+/* S3：本の中だけを星空にする */
+.mode-stars-active .page {
+  background-color: var(--indigo); /* 本の地色を深藍に */
+  /* 文字色の反転は、既存の .poem-line の設定がそのまま活きます */
+}
+
+/* スライド制御 */
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: 60px 40px 60px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* 中央寄せではなく、上から順に読ませる */
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+  background: transparent;
+  z-index: 2;
+}
+
+.slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* タイポグラフィ */
+.title-q {
+  font-size: 1.6rem;
+  letter-spacing: 0.05em;
+  margin-bottom: 30px;
+  margin-left: -4px;
+}
+
+.spacer-bottom {
+  margin-bottom: 30px; /* 数値はお好みで調整してください。1.5行分程度の空きになります */
+}
+
+.sub-txt {
+  font-family: var(--font-sub);
+  font-size: 0.95rem;
+  color: var(--ink);
+  opacity: 0.8;
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+
+.poem-line {
+  font-size: 1.25rem; 
+  line-height: 1.8; 
+  font-weight: 500;
+  color: var(--ink);
+  transition: color 1s ease, text-shadow 1s ease;
+}
+
+.poem-line.small {
+  font-size: 1.1rem;
+}
+
+.accent { color: var(--accent); }
+
+/* 下部ナビゲーション */
+.nav-area {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  background: rgba(248, 244, 233, 0.9);
+  z-index: 10;
+}
+
+.btn {
+  background: none;
+  border: 1px solid rgba(0,0,0,0.1);
+  padding: 5px 15px;
+  cursor: pointer;
+  font-family: var(--font-sub);
+  font-size: 0.8rem;
+}
+
+.btn:disabled { opacity: 0.2; }
+
+.btn-next {
+  background: var(--accent);
+  color: white;
+  border: none;
+}
+
+.progress-bar {
+  position: absolute;
+  bottom: 60px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(0,0,0,0.05);
+  z-index: 10;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.btn-next.loop-mode {
+  background: var(--indigo); /* 最後だけ色を変えて「一区切り」を演出 */
+  transition: background 0.3s ease;
+}
+
+
+/* 右側の装飾エリア：縦いっぱいに広げる */
+.deco-area {
+  position: absolute;
+  top: 0; right: 0;
+  width: 35%; height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.element {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  top: -100px;
+  will-change: transform, opacity;
+}
+
+/* S0, S1, S3 の出現をふわっとさせる */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; } /* ここは1にして、各モードの background 等で濃度を調整する */
+}
+
+/* 各モードの要素に適用 */
+.mode-rain .element, .mode-storm .element {
+  animation-name: gentleFall, fadeIn; /* 落下とフェードインを同時実行 */
+  animation-duration: 4s, 1s;
+}
+
+.mode-stars .element {
+  animation-name: twinkle, fadeIn;
+  animation-duration: 4s, 2s; /* 星はよりゆっくり現れる */
+}
+
+/* S1: しっとり（静かな導入） */
+.mode-rain .element {
+  width: 0.5px;         /* 1pxから0.5pxへ（極細の糸のように） */
+  height: 20px;         /* 30pxから20pxへ（短くして圧迫感をなくす） */
+  background: linear-gradient(to bottom, 
+    transparent, 
+    var(--water) 70%, 
+    transparent); 
+  opacity: 0.3; /* 水色は見えにくいので、少しだけ不透明度を上げます */
+  /* 6sから8sへ、さらにゆっくり。fadeInも3sかけてじわじわと */
+  animation: gentleFall 8s linear infinite, fadeIn 3s ease-out forwards;
+}
+
+/* アニメーションの定義 */
+@keyframes gentleFall {
+0% { 
+    transform: translateY(0); /* top: -100px からスタート */
+    opacity: 0; 
+  }
+  10% { 
+    opacity: 0.2; /* 落ち始めてから少しずつ見せる */
+  }
+  90% { 
+    opacity: 0.2; 
+  }
+  100% { 
+    transform: translateY(800px); /* 下まで突き抜ける */
+    opacity: 0; 
+  }
+}
+
+/* S2: ザーザー（困難・嵐） */
+.mode-storm .element {
+  width: 1px;
+  height: 80px;
+  background: linear-gradient(to bottom, 
+    transparent, 
+    var(--water)); /* 嵐も水色に統一 */
+  opacity: 0.2;
+  position: absolute;
+  animation: heavyFall 1.2s linear infinite, fadeIn 1s ease-out forwards;
+}
+
+/* アニメーションの定義 */
+@keyframes heavyFall {
+  0% { transform: translateY(-100px) translateX(0) rotate(10deg); opacity: 0; }
+  10% { opacity: 0.2; }
+  100% { transform: translateY(800px) translateX(-100px) rotate(10deg); opacity: 0; }
+}
+
+/* --- S3: 解きほぐし（点・線・面） --- */
+.mode-connect .element.node {
+width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent); /* 黒から朱色へ変更 */
+  box-shadow: 0 0 5px var(--accent); /* 閃きのような効果 */
+  position: absolute;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  animation: nodeAppear 0.5s ease-out forwards;
+}
+
+.structure-line-draw {
+  stroke: var(--accent);
+  stroke-width: 0.2;
+  fill: none;
+  opacity: 0;
+  stroke-linecap: round;
+  
+  /* アニメーションを適用 */
+  animation: drawLineAnim 1.5s ease-out forwards;
+}
+
+/* 点が現れる */
+@keyframes nodeAppear {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+/* 線が繋がっていくアニメーション */
+@keyframes drawLineAnim {
+  0% {
+      /* stroke-dashoffset は JS でセットされた値を引き継ぐ（隠れた状態から） */
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0; /* 最後は線が繋がった状態（offsetを0にする）に */
+      opacity: 0.6;         /* 最終的な線の濃さ */
+    }
+}
+
+.structure-line {
+  stroke: black;
+  stroke-width: 0.3;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* SVG の線（パス）の設定 */
+.structure-path {
+  fill: none; /* 最初は塗らない */
+  stroke: var(--accent); /* 朱色の線 */
+  stroke-width: 0.5;
+  stroke-linecap: round;
+  
+  /* 線を描くアニメーション（dasharray/dashoffset） */
+  stroke-dasharray: 300; /* 十分な長さ */
+  stroke-dashoffset: 300;
+  
+  /* 点が現れた後に、線を描き、最後に面を塗る */
+  animation: 
+    drawLines 2s ease-in-out 1s forwards, /* 線を描く（1秒後開始） */
+    fillSurface 1.5s ease-in-out 2.5s forwards; /* 面を塗る（2.5秒後開始） */
+}
+
+/* 面を塗る */
+@keyframes fillSurface {
+  0% { fill: transparent; }
+  100% { fill: rgba(181, 52, 26, 0.1); /* 朱色の薄い塗りで「面」を表現 */ }
+}
+
+/* --- S4: 星空（完成）のアニメーション --- */
+/* 「.mode-stars-active」がついた要素の中にある「.mode-stars」クラスの「.element」を指定 */
+.mode-stars-active .element {
+  width: 2px;
+  height: 2px;
+  background: white;
+  border-radius: 50%;
+  opacity: 0;
+  animation: twinkle 4s ease-in-out infinite;
+  position: absolute; /* 浮遊させるために必須 */
+}
+
+/* 瞬きのアニメーション定義 */
+@keyframes twinkle {
+  0%, 100% { transform: scale(1); opacity: 0.1; }
+  50% { transform: scale(1.5); opacity: 0.8; filter: blur(0.5px); }
+}
+
+/* もし「.mode-stars」というクラス名も維持したい場合はこちら */
+.mode-stars .element {
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  opacity: 0;
+  position: absolute;
+  background: var(--star-gold); /* 黄色に変更 */
+  box-shadow: 0 0 8px var(--star-gold); /* 光が黄色く滲むように */
+  animation: twinkle 2s ease-in-out infinite, fadeIn 2s ease-out forwards;
+}
+
+.page.mode-stars-active {
+  background-color: var(--indigo) !important;
+  color: var(--paper-soft) !important; /* 強制的に反転 */
+}
+
+/* S3：本の中だけを星空にする */
+.mode-stars-active .page {
+  background-color: var(--indigo) !important;
+  color: var(--paper-soft) !important; /* 強制的に反転 */
+}
+
+/* 星空モード時の文字色を強制的に反転させる */
+.mode-stars-active .poem-line,
+.mode-stars-active .sub-txt {
+  color: var(--paper-soft) !important; /* 強制的に反転 */
+  opacity: 1;
+}
+
+/* ついでにナビゲーションエリアも反転 */
+.mode-stars-active .nav-area {
+  background: rgba(26, 39, 68, 0.9); /* 深藍の半透明に */
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.mode-stars-active .btn {
+  color: var(--paper-soft);
+  border-color: rgba(255,255,255,0.2);
+}
+
+
+/* 閃き（弾ける）のアニメーション */
+@keyframes sparkle-burst {
+  0% { 
+    /* 最初は小さく、不透明度も低い */
+    transform: translate(-50%, -50%) scale(0.5); 
+    opacity: 0.1; 
+  }
+  20% {
+    /* パッと明るく、少し大きくなる（閃きの瞬間） */
+    opacity: 1;
+  }
+  40% {
+    /* さらに大きく弾けて、徐々に消えていく */
+    transform: translate(-50%, -50%) scale(1.8);
+    opacity: 0.2;
+    filter: blur(2px);
+  }
+  100% {
+    /* 最後は完全に消える */
+    transform: translate(-50%, -50%) scale(2.0);
+    opacity: 0;
+  }
+}
+
+/* 右下の画像エリア */
+.silhouette-container {
+  position: absolute;
+  bottom: 70px; /* ナビゲーションの少し上 */
+  right: 80px;
+  width: 120px;
+  height: 160px;
+  pointer-events: none;
+  z-index: 6;
+  /* 画像の表示設定 */
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: bottom right;
+  /* 切り替え時のアニメーション */
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  opacity: 0;
+}
+
+/* JSで画像がセットされたら表示する */
+.silhouette-container.active {
+  opacity: 0.6; /* 演出に合わせて少し透かすと馴染みます */
+  transform: translateY(0);
+}
+
+/* 初期状態は少し下から浮き上がるように */
+.silhouette-not-ready {
+  transform: translateY(10px);
+  opacity: 0;
+}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日々の思考</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;700;800&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+
+<div class="book">
+  <div class="page" id="main-page">
+    <div id="silhouette-container" class="silhouette-container"></div>
+
+    <!-- 右上のアニメーション部分 -->
+  <div class="deco-area" id="deco-area">
+    <div class="rain"></div>
+    <div class="rain"></div>
+    <div class="rain"></div>
+    <div class="wind-wrap">
+      <div class="wind-line"></div>
+      <div class="wind-line"></div>
+      <div class="wind-line"></div>
+    </div>
+  </div>
+
+  <section class="slide active" data-type="cover">
+    <div class="poem-body">
+      <p class="poem-line">雨にもまけず</p>
+      <p class="poem-line">風にもまけず</p>
+      <h1 class="title-q" style="margin-top:20px;">誰に、何を、<br>どう届けるべきか？</h1>
+      <p class="sub-txt">正解のない霧の中から</p>
+      <p class="sub-txt">進むべき「目的」を削り出し、</p>
+      <p class="sub-txt">バラバラな情報の断片をよく観察し、</p>
+      <p class="sub-txt">その「核」を、捉えていく。</p>
+    </div>
+  </section>
+
+  <section class="slide" data-type="content">
+    <div class="poem-body">
+      <p class="poem-line"><b>差しせまる時間</b>や</p>
+      <p class="poem-line"><b>予期せぬ変容</b>にもまけず</p>
+      <p class="poem-line"><b>不確実な状況を面白がる</b></p>
+      <p class="poem-line spacer-bottom"><b>しなやかな思考</b>と<b>問い続ける精神</b>をもち</p>
+      <p class="sub-txt">変化を恐れず、目的や本質を見失わず、</p>
+      <p class="sub-txt">最良の構造を見つけ出す。</p>
+    </div>
+  </section>
+
+  <section class="slide" data-type="content">
+    <div class="poem-body">
+    <p class="poem-line"><b>現状の違和感</b>や</p>
+    <p class="poem-line">迷いの中に眠る、</p>
+    <p class="poem-line spacer-bottom">散らばった<b>情報の断片。</b></p>
+    <p class="sub-txt">それらのつながりを</p>
+    <p class="sub-txt">丁寧に紐解いていき、</p>
+    <p class="sub-txt">「価値ある体験」として</p>
+     <p class="sub-txt">編み出していく。</p>
+    </div>
+  </section>
+
+  <section class="slide" data-type="light">
+    <div class="poem-body">
+      <p class="poem-line">迷いのない明快さを。</p>
+      <p class="poem-line">関わる人たちと共に、</p>
+      <p class="poem-line">「伝わる」の本質を、</p>
+      <p class="poem-line spacer-bottom">確かな価値へと実装する。</p>
+      <p class="poem-line">そういう情報の編み手に</p>
+      <p class="poem-line">わたしはなりたい。</p>
+    </div>
+  </section>
+
+    <div class="progress-bar"><div class="progress-fill" id="fill"></div></div>
+      <nav class="nav-area">
+        <button class="btn" id="prev" onclick="move(-1)" disabled>←</button>
+        <button class="btn btn-next" id="next" onclick="move(1)">つぎへ</button>
+      </nav>
+  </div>
+</div>
+
+
+</body>
+</html>
